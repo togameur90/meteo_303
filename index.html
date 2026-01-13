@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Météo - Saint-Lô</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="background-animation"></div>
+    <div class="main-container">
+        <header class="glass-header">
+            <span class="header-clock" id="header-clock">--</span>
+            <nav>
+                <a href="index.html" class="active">Accueil</a>
+                <a href="visu.html">Météo</a>
+            </nav>
+        </header>
+
+        <main class="content-wrapper">
+            <section class="team-section glass-card">
+                <h2>L'Équipe du Projet</h2>
+                <div class="team-grid">
+                    <div class="team-member">
+                        <div class="avatar"><img src="photos/paolo.jpeg" alt="Paolo Gosselin"></div>
+                        <span class="name">Paolo Gosselin</span>
+                        <span class="role">Développeur</span>
+                        <p class="description"></p>
+                    </div>
+                    <div class="team-member">
+                        <div class="avatar"><img src="photos/tom.jpeg" alt="Tom Marcheron"></div>
+                        <span class="name">Tom Marcheron</span>
+                        <span class="role">Développeur</span>
+                        <p class="description"></p>
+                    </div>
+                    <div class="team-member">
+                        <div class="avatar"><img src="photos/timothe.jpeg" alt="Timothé Clouet"></div>
+                        <span class="name">Timothé Clouet</span>
+                        <span class="role">UX/UI</span>
+                        <p class="description"></p>
+                    </div>
+                    <div class="team-member">
+                        <div class="avatar"><img src="photos/erin.jpeg" alt="Erin Charuau"></div>
+                        <span class="name">Erin Charuau</span>
+                        <span class="role">Maquetteuse & Rédactrice</span>
+                        <p class="description"></p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="actions-section glass-card">
+                <h2>Navigation</h2>
+                <div class="buttons-grid">
+                    <button class="action-btn primary" onclick="window.location.href='visu.html'">
+                        <span class="icon">☁️</span>
+                        <span class="text">Voir la Météo</span>
+                    </button>
+                    <!-- Changed to anchor for download -->
+                    <a href="rapport.pdf" download class="action-btn secondary" style="text-decoration:none;">
+                        <span class="icon">📄</span>
+                        <span class="text">Rapport de Projet</span>
+                    </a>
+                </div>
+            </section>
+        </main>
+    </div>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="script.js"></script>
+</body>
+
+</html>

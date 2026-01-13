@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Météo - Consultation</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<body>
+    <div class="main-container">
+        <header class="glass-header">
+            <span class="header-clock" id="header-clock">--</span>
+            <nav>
+                <a href="index.html">Accueil</a>
+                <a href="visu.html" class="active">Météo</a>
+            </nav>
+        </header>
+
+        <main class="content-wrapper weather-wrapper">
+
+            <div class="search-section glass-card full-width">
+                <div class="search-box">
+                    <input type="text" id="city-input" placeholder="Entrez une ville" autocomplete="off">
+                    <button id="search-btn"><i class="fas fa-search"></i></button>
+                    <button id="locate-btn" title="Géolocalisation"><i class="fas fa-location-arrow"></i></button>
+                    <button id="map-btn" title="Carte"><i class="fas fa-map-marked-alt"></i></button>
+                    <button id="info-btn" title="Info Données"><i class="fas fa-info-circle"></i></button>
+                </div>
+            </div>
+
+            <div class="view-tabs full-width">
+                <button class="tab-btn active" data-view="current">Météo Actuelle</button>
+                <button class="tab-btn" data-view="day">Météo de la Journée</button>
+                <button class="tab-btn" data-view="week">Météo de la Semaine</button>
+            </div>
+
+            <div class="weather-dashboard hidden" id="weather-dashboard">
+
+                <div id="view-current" class="weather-view current-layout">
+
+                    <div class="weather-hero glass-card">
+                        <div class="hero-left">
+                            <i class="fas fa-cloud-sun" id="weather-icon-display"></i>
+                            <p class="feels-like">Ressenti <span id="feels-like">--</span>°C</p>
+                        </div>
+                        <div class="hero-right">
+                            <h2 id="city-name">--</h2>
+                            <p id="local-time" class="local-time"
+                                style="font-size: 1.2rem; opacity: 0.8; margin-bottom: 0.5rem;">--:--</p>
+                            <div class="temp-big">
+                                <span id="temperature">--</span><span class="unit">°C</span>
+                            </div>
+                            <p id="condition-text" class="condition-sub">--</p>
+                        </div>
+                    </div>
+
+                    <div class="weather-details glass-card">
+                        <h3>Détails Météo</h3>
+                        <div class="details-grid">
+                            <div class="detail-item">
+                                <i id="current-wind-dir" class="fas fa-location-arrow"
+                                    style="color:#a5b4fc; transition: transform 0.5s ease;"></i>
+                                <span class="label">Vent</span>
+                                <span class="value" id="wind-speed">-- km/h</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-tint"></i>
+                                <span class="label">Humidité</span>
+                                <span class="value" id="humidity">-- %</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-sun"></i>
+                                <span class="label">Lever</span>
+                                <span class="value" id="sunrise">--:--</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-moon"></i>
+                                <span class="label">Coucher</span>
+                                <span class="value" id="sunset">--:--</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-cloud"></i>
+                                <span class="label">Nuages</span>
+                                <span class="value" id="cloud-cover">-- %</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-umbrella"></i>
+                                <span class="label">Précip.</span>
+                                <span class="value" id="precipitation">-- mm</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div id="view-day" class="weather-view hidden">
+                    <div class="glass-card full-width">
+                        <h3 id="day-view-title">Prévisions de la Journée</h3>
+                        <div id="day-view-info"
+                            style="display:flex; justify-content:center; align-items:center; gap:15px; margin-bottom:15px; font-size:1.1rem; opacity:0.9;">
+                        </div>
+                        <div id="day-forecast-container" class="forecast-container">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-week" class="weather-view hidden">
+                    <div class="glass-card full-width">
+                        <h3 id="week-view-title">Prévisions de la Semaine</h3>
+                        <div id="week-view-info"
+                            style="display:flex; justify-content:center; align-items:center; gap:15px; margin-bottom:15px; font-size:1.1rem; opacity:0.9;">
+                        </div>
+                        <div id="week-forecast-container" class="forecast-list">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="api-credit glass-card full-width"
+                    style="text-align: center; font-size: 0.8rem; opacity: 0.7;">
+                    Données météo fournies par <a href="https://open-meteo.com/" target="_blank"
+                        style="color: inherit;">Open-Meteo.com</a>
+                </div>
+            </div>
+
+            <div id="status-message" class="glass-card full-width" style="text-align: center; display: none;"></div>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+
+    <div id="info-modal" class="modal hidden">
+        <div class="modal-content glass-card">
+            <span class="close-modal" id="close-info">&times;</span>
+            <h3 style="margin-bottom:1rem; border-bottom:1px solid rgba(255,255,255,0.1); padding-bottom:0.5rem">Guide
+                des Données & Unités</h3>
+            <ul class="info-list">
+                <li><i class="fas fa-temperature-high" style="color:#fcd34d"></i> <strong>Température :</strong> Degrés
+                    Celsius (°C).</li>
+                <li><i class="fas fa-user" style="color:#f87171"></i> <strong>Ressenti :</strong> Température perçue
+                    (Windchill/Humidex).</li>
+                <li><i class="fas fa-tint" style="color:#60a5fa"></i> <strong>Humidité :</strong> Humidité relative de
+                    l'air en %.</li>
+                <li><i class="fas fa-umbrella" style="color:#93c5fd"></i> <strong>Précipitations :</strong> Cumul de
+                    pluie/neige fondue en mm.</li>
+                <li><i class="fas fa-wind" style="color:#a78bfa"></i> <strong>Vent :</strong> Vitesse moyenne à 10
+                    mètres du sol en km/h.</li>
+                <li><i class="fas fa-sun" style="color:#fbbf24"></i> <strong>Indice UV :</strong> Intensité du
+                    rayonnement (0 à 11+).</li>
+                <li><i class="fas fa-cloud" style="color:#9ca3af"></i> <strong>Nuages :</strong> Pourcentage de
+                    couverture du ciel.</li>
+                <li><i class="fas fa-leaf" style="color:#34d399"></i> <strong>Rosée :</strong> Température de
+                    condensation de l'air.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="map-modal" class="modal hidden">
+        <div class="modal-content glass-card map-modal-content">
+            <span class="close-modal" id="close-map">&times;</span>
+            <h3 style="margin-bottom:10px">Sélectionner une position</h3>
+            <div id="map"></div>
+            <p style="font-size:0.9rem; opacity:0.8; margin-top:10px; text-align:center;">Cliquez sur la carte pour voir
+                la météo de ce lieu.</p>
+        </div>
+    </div>
+</body>
+
+</html>
