@@ -5,6 +5,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const mapBtn = document.getElementById('map-btn');
     const infoBtn = document.getElementById('info-btn');
 
+    const refreshBtn = document.getElementById('refresh-btn');
+    const refreshModal = document.getElementById('refresh-modal');
+    const closeRefresh = document.getElementById('close-refresh');
+    const closeRefreshBtn = document.getElementById('close-refresh-btn');
+    const refreshMessage = document.getElementById('refresh-message');
+
     const statusMessage = document.getElementById('status-message');
     const weatherDashboard = document.getElementById('weather-dashboard');
     const headerClock = document.getElementById('header-clock');
@@ -33,6 +39,9 @@ document.addEventListener('DOMContentLoaded', () => {
     let mapInstance = null;
     let mapMarker = null;
 
+    let currentLat = null;
+    let currentLon = null;
+
     function updateClock() {
         const now = new Date();
         const dateStr = now.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -45,6 +54,54 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     setInterval(updateClock, 1000);
     updateClock();
+
+    if (refreshBtn) {
+        refreshBtn.addEventListener('click', () => {
+            if (currentLat === null || currentLon === null) {
+                showStatus('Aucune ville sélectionnée.', 'error');
+                return;
+            }
+
+            const lastRefresh = localStorage.getItem('lastRefreshTime');
+            const now = Date.now();
+            const cooldown = 3600000;
+
+            if (lastRefresh && (now - lastRefresh < cooldown)) {
+                const remaining = cooldown - (now - lastRefresh);
+                const minutes = Math.ceil(remaining / 60000);
+
+                if (refreshMessage) {
+                    const lastDate = new Date(parseInt(lastRefresh));
+                    const lastTimeStr = lastDate.toLocaleTimeString('fr-FR', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                    refreshMessage.innerHTML = `Veuillez attendre encore ${minutes} minutes avant de pouvoir actualiser.<br><i>Dernière actualisation : ${lastTimeStr}</i>`;
+                }
+                if (refreshModal) {
+                    refreshModal.classList.remove('hidden');
+                }
+            } else {
+                localStorage.setItem('lastRefreshTime', now);
+
+                const icon = refreshBtn.querySelector('i');
+                if (icon) icon.classList.add('fa-spin');
+
+                getWeather(currentLat, currentLon).then(() => {
+                    setTimeout(() => {
+                        if (icon) icon.classList.remove('fa-spin');
+                    }, 500);
+                });
+            }
+        });
+    }
+
+    if (closeRefresh && refreshModal) {
+        closeRefresh.addEventListener('click', () => refreshModal.classList.add('hidden'));
+    }
+    if (closeRefreshBtn && refreshModal) {
+        closeRefreshBtn.addEventListener('click', () => refreshModal.classList.add('hidden'));
+    }
 
     if (searchBtn) {
         searchBtn.addEventListener('click', () => {
@@ -103,6 +160,7 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('click', (e) => {
         if (e.target === infoModal) infoModal.classList.add('hidden');
         if (e.target === mapModal) mapModal.classList.add('hidden');
+        if (e.target === refreshModal) refreshModal.classList.add('hidden');
     });
 
     function initMap() {
@@ -205,10 +263,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function getWeather(lat, lon) {
+        // Update global coords
+        currentLat = lat;
+        currentLon = lon;
+
         try {
             const hourlyParams = "temperature_2m,apparent_temperature,relative_humidity_2m,precipitation_probability,rain,showers,snowfall,cloud_cover,cloud_cover_low,cloud_cover_mid,cloud_cover_high,wind_speed_10m,wind_direction_10m,wind_gusts_10m,sunshine_duration,uv_index,is_day,weather_code";
             const dailyParams = "temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_sum,rain_sum,showers_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,sunrise,sunset,uv_index_max,weather_code";
-            const currentParams = "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation";
+            const currentParams = "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m,wind_direction_10m,cloud_cover,precipitation,uv_index,dew_point_2m,cloud_cover_low,cloud_cover_mid,cloud_cover_high,visibility";
 
             const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=${currentParams}&hourly=${hourlyParams}&daily=${dailyParams}&timezone=auto`;
 
@@ -268,6 +330,24 @@ document.addEventListener('DOMContentLoaded', () => {
         if (daily.sunset.length > 0 && sunsetEl) {
             sunsetEl.textContent = new Date(daily.sunset[0]).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
         }
+
+        // New details
+        const uvEl = document.getElementById('uv-index');
+        const dewEl = document.getElementById('dew-point');
+        const visEl = document.getElementById('visibility');
+
+        const cloudLowEl = document.getElementById('cloud-low');
+        const cloudMidEl = document.getElementById('cloud-mid');
+        const cloudHighEl = document.getElementById('cloud-high');
+
+        if (uvEl) uvEl.textContent = current.uv_index;
+        if (dewEl) dewEl.textContent = `${Math.round(current.dew_point_2m)}°C`;
+        if (visEl) visEl.textContent = `${(current.visibility / 1000).toFixed(1)} km`;
+
+        if (cloudLowEl) cloudLowEl.textContent = `${current.cloud_cover_low}%`;
+        if (cloudMidEl) cloudMidEl.textContent = `${current.cloud_cover_mid}%`;
+        if (cloudHighEl) cloudHighEl.textContent = `${current.cloud_cover_high}%`;
+
 
         const wInfo = getWeatherDescription(current.weather_code, current.is_day);
         if (conditionTextEl) conditionTextEl.textContent = wInfo.description;
@@ -509,7 +589,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span>${maxWind} km/h</span>
                     </div>
                     <div class="detail-row" title="Pluie">
-                        <i class="fas fa-umbrella"></i> ${rainSum}mm
+                        <i class="fas fa-cloud-rain"></i> ${rainSum}mm
                     </div>
                     ${snowHtml}
                     <div class="detail-row" title="Nuages">
@@ -529,18 +609,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     function getWeatherDescription(code, isDay) {
-        const timePrefix = isDay ? 'fa-sun' : 'fa-moon';
-        const cloudPrefix = isDay ? 'fa-cloud-sun' : 'fa-cloud-moon';
+        const sunIcon = isDay ? 'fa-sun' : 'fa-moon';
+        const partCloudIcon = isDay ? 'fa-cloud-sun' : 'fa-cloud-moon';
 
-        if (code === 0) return { description: 'Clair', icon: timePrefix };
-        if (code === 1) return { description: 'Peu nuageux', icon: timePrefix };
-        if (code === 2) return { description: 'Partiel. nuageux', icon: cloudPrefix };
-        if (code === 3) return { description: 'Couvert', icon: 'fa-cloud' };
+        if (code === 0) return { description: 'Ensoleillé', icon: sunIcon };
+
+        if (code === 1 || code === 2) return { description: 'Partiel. nuageux', icon: partCloudIcon };
+
+        if (code === 3) return { description: 'Nuageux', icon: 'fa-cloud' };
+
         if (code >= 45 && code <= 48) return { description: 'Brouillard', icon: 'fa-smog' };
-        if (code >= 51 && code <= 55) return { description: 'Bruine', icon: 'fa-cloud-rain' };
-        if (code >= 61 && code <= 65) return { description: 'Pluie', icon: 'fa-umbrella' };
-        if (code >= 71 && code <= 77) return { description: 'Neige', icon: 'fa-snowflake' };
-        if (code >= 80 && code <= 82) return { description: 'Averses', icon: 'fa-cloud-showers-heavy' };
+
+        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82)) {
+            if (code >= 51 && code <= 55) return { description: 'Bruine', icon: 'fa-cloud-rain' };
+            if (code >= 66 && code <= 67) return { description: 'Pluie verglaçante', icon: 'fa-snowflake' };
+            return { description: 'Pluie', icon: 'fa-cloud-showers-heavy' };
+        }
+
+        if ((code >= 71 && code <= 77) || (code >= 85 && code <= 86)) {
+            return { description: 'Neige', icon: 'fa-snowflake' };
+        }
+
         if (code >= 95) return { description: 'Orage', icon: 'fa-poo-storm' };
 
         return { description: '--', icon: 'fa-question-circle' };

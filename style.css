@@ -149,11 +149,8 @@ body {
     font-size: 2rem;
     margin-bottom: 2rem;
     font-weight: 700;
-    /* Bold to match other headers */
     text-align: center;
-    /* letter-spacing: 1px; Removed */
     text-transform: none;
-    /* Removed uppercase */
     color: rgba(255, 255, 255, 0.9);
 }
 
@@ -183,11 +180,9 @@ body {
     width: 80px;
     height: 80px;
     border-radius: 50%;
-    /* background: var(--primary-gradient); Removed background */
     border: 2px solid rgba(255, 255, 255, 0.3);
     margin-bottom: 1rem;
     overflow: hidden;
-    /* Ensure image stays circular */
     display: flex;
     justify-content: center;
     align-items: center;
@@ -244,8 +239,6 @@ body {
     gap: 15px;
     transition: all 0.3s ease;
     text-transform: none;
-    /* Removed uppercase */
-    /* letter-spacing: 1px; Removed */
 }
 
 .action-btn.primary {
@@ -365,7 +358,6 @@ body {
     font-size: 1.2rem;
     font-weight: 600;
     color: #fff;
-    /* font-family: monospace; Removed for consistency */
     background: rgba(0, 0, 0, 0.2);
     padding: 8px 16px;
     border-radius: 12px;
@@ -383,11 +375,12 @@ body {
     background: rgba(255, 255, 255, 0.1);
     border: 1px solid rgba(255, 255, 255, 0.2);
     color: white;
-    padding: 10px 20px;
-    border-radius: 20px;
+    padding: 15px 30px;
+    border-radius: 30px;
     cursor: pointer;
     font-family: inherit;
-    font-weight: 500;
+    font-weight: 600;
+    font-size: 1.2rem;
     transition: all 0.3s;
 }
 
@@ -489,16 +482,17 @@ body {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    gap: 15px;
     text-align: left;
     transition: transform 0.3s;
+    white-space: nowrap;
 }
 
 .detail-item i {
     font-size: 1.5rem;
-    color: #a78bfa;
     width: 30px;
     text-align: center;
+    flex-shrink: 0;
 }
 
 .detail-item .label {
@@ -507,11 +501,14 @@ body {
     letter-spacing: 1px;
     opacity: 0.7;
     flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .detail-item .value {
     font-size: 1.3rem;
     font-weight: 600;
+    flex-shrink: 0;
 }
 
 .api-credit {
@@ -666,9 +663,9 @@ body {
     color: #e0f2fe;
 }
 
-/* Responsive Design */
+/* Responsive */
 
-/* Tablet & Smaller Laptops (max-width: 1024px) */
+/* Tablette */
 @media (max-width: 1024px) {
     .content-wrapper {
         gap: 1.5rem;
@@ -687,7 +684,7 @@ body {
     }
 }
 
-/* Mobile & Tablet (max-width: 900px) */
+/* Mobile & Tablette */
 @media (max-width: 900px) {
     .content-wrapper {
         grid-template-columns: 1fr;
@@ -728,7 +725,7 @@ body {
     }
 }
 
-/* Mobile (max-width: 600px) */
+/* Mobile */
 @media (max-width: 600px) {
     .glass-header {
         align-items: stretch;
@@ -760,11 +757,10 @@ body {
     .tab-btn {
         flex: 1;
         text-align: center;
-        padding: 8px 12px;
-        font-size: 0.9rem;
+        padding: 12px 16px;
+        font-size: 1rem;
     }
 
-    /* Week Row Stacking */
     .week-row {
         grid-template-columns: 1fr;
         gap: 1rem;
@@ -780,12 +776,10 @@ body {
         border-left: none;
         padding-left: 0;
         grid-template-columns: 1fr 1fr;
-        /* 2 cols for details */
         border-top: 1px solid rgba(255, 255, 255, 0.1);
         padding-top: 1rem;
     }
 
-    /* Adjust Hero */
     .hero-left i {
         font-size: 6rem;
     }
@@ -798,10 +792,8 @@ body {
         font-size: 3.5rem;
     }
 
-    /* Details Grid */
     .details-grid {
         grid-template-columns: 1fr;
-        /* Stack details on very small screens */
     }
 }
 
@@ -903,4 +895,52 @@ body {
     width: 100%;
     height: 100%;
     z-index: 10;
+}
+
+/* Refresh Button Styling */
+.view-tabs {
+    position: relative;
+    /* Ensure relative positioning for absolute child */
+}
+
+.refresh-tab-btn {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    width: 45px;
+    height: 45px;
+    padding: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.1rem;
+    transition: all 0.3s;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+}
+
+.refresh-tab-btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.2);
+    transform: translateY(-50%) scale(1.1);
+}
+
+@media (max-width: 900px) {
+    .refresh-tab-btn {
+        position: static;
+        width: 100%;
+        border-radius: 30px;
+        height: auto;
+        padding: 15px;
+        transform: none;
+        margin-top: 10px;
+    }
+
+    .refresh-tab-btn:hover {
+        transform: scale(1.02);
+    }
 }
